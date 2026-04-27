@@ -17,6 +17,7 @@
                 height: 100px;
             }
 
+
             .columns {
                 display: grid;
                 grid-template-columns: repeat(4, 1fr);
@@ -36,6 +37,23 @@
                 border-radius: 50%;
                 transition: left 0.15s ease, transform 0.1s ease;
             }
+
+            .falling {
+                position: fixed;        /* important: fixed to the screen */
+                top: -60px;             /* fully above screen */
+                width: 30px;
+                height: 30px;
+                background: red;
+                border-radius: 50%;
+                animation: fall 4s linear forwards;
+            }
+
+
+            @keyframes fall {
+                from { top: -60px; }
+                to { top: 100vh; }
+            }
+
 
         </style>
     </head>
@@ -94,6 +112,54 @@
             });
 
             updateDot();
+
+            const fallPositions = [12.5, 37.5, 62.5, 87.5];
+
+            function spawnFallingObject() {
+                const obj = document.createElement("div");
+                obj.classList.add("falling");
+
+                // pick a random column index
+                const index = Math.floor(Math.random() * fallPositions.length);
+
+                // center it like the dot
+                obj.style.left = fallPositions[index] + "%";
+                obj.style.transform = "translateX(-50%)";
+
+                document.body.appendChild(obj);
+
+                // remove after animation ends
+                setTimeout(() => obj.remove(), 4000);
+            }
+
+            setInterval(spawnFallingObject, 1000);
+
+            function checkCollision(dot, obj) {
+                const d = dot.getBoundingClientRect();
+                const o = obj.getBoundingClientRect();
+
+                return !(
+                    d.right < o.left ||
+                    d.left > o.right ||
+                    d.bottom < o.top ||
+                    d.top > o.bottom
+                );
+            }
+
+            function gameLoop() {
+                const fallingObjects = document.querySelectorAll(".falling");
+
+                fallingObjects.forEach(obj => {
+                    if (checkCollision(dot, obj)) {
+                        console.log("HIT!");
+                        obj.style.background = "yellow"; // visual feedback
+                    }
+                });
+
+                requestAnimationFrame(gameLoop);
+            }
+
+            gameLoop();
         </script>
     </body>
 </html>
